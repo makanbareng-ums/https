@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Makan Bareng UMS — Platform Anti-Wacana &amp; Matchmaker UMKM Kampus</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              300: '#fdba74',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8f9fa;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+    }
+    .animate-pulse-brand {
+      animation: pulseBorder 1.8s infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .card-vetoed {
+      filter: grayscale(0.85);
+      opacity: 0.62;
+    }
+    .badge-premium { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+    .badge-sorotan { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full px-4 sm:px-0"></div>
+
+  <!-- HEADER & NAVIGASI -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-md shadow-orange-200 shrink-0">
+              <i data-lucide="utensils" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                  Makan <span class="text-orange-500">Bareng</span>
+                </h1>
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-slate-900 text-white">
+                  Edisi UMS
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 font-medium">
+                Area Gonilan &bull; Pabelan &bull; Mendungan &bull; Menco
+              </p>
+            </div>
+          </div>
+
+          <span id="badge-count-mobile" class="sm:hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+            25 Warung
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200 w-full sm:w-auto">
+            <button id="tab-student" onclick="switchMode('student')"
+              class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-orange-600 shadow-sm">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              Mode Mahasiswa
+            </button>
+            <button id="tab-partner" onclick="switchMode('partner')"
+              class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+              <i data-lucide="store" class="w-4 h-4"></i>
+              Dashboard Mitra UMKM
+            </button>
+          </div>
+
+          <span id="badge-count-desktop" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+            25 Warung
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== MODE MAHASISWA ==================== -->
+    <section id="view-student" class="space-y-6">
+
+      <!-- HERO SECTION -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 via-orange-500 to-amber-500 text-white p-6 sm:p-10 shadow-xl shadow-orange-200/70">
+        <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-12 w-64 h-64 rounded-full bg-amber-300/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 text-xs font-semibold mb-4">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            Sisi Gratis &bull; Mahasiswa UMS &amp; Anak Kos
+          </div>
+
+          <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight mb-3">
+            Anti-Wacana Makan Bareng Sekitar UMS
+          </h2>
+
+          <p class="text-sm sm:text-base text-orange-50/95 leading-relaxed mb-6 max-w-2xl">
+            Pilih kategori atau tag cepat, <strong class="font-bold text-white">Veto (coret)</strong> tempat yang lagi nggak mood bareng temanmu, lalu tekan <strong class="font-bold text-white">Spin Pemenang</strong> dari sisa opsi terbaik!
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="openSpinModal()"
+              class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white text-orange-600 font-extrabold text-sm sm:text-base shadow-lg shadow-orange-900/15 hover:bg-orange-50 active:scale-[0.98] transition-all animate-pulse-brand">
+              <i data-lucide="dices" class="w-5 h-5"></i>
+              Putar Pilihan (Spin Pemenang)
+            </button>
+
+            <div class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-black/15 backdrop-blur-sm text-xs sm:text-sm font-semibold">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-200"></i>
+              <span id="hero-eligible-count">25</span> tempat siap di-spin
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PENCARIAN, FILTER & TAG CEPAT -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-7 relative">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="search-input" type="text" oninput="applyFilters()"
+              placeholder="Cari nama warung, menu, atau jalan (contoh: Menco, Geprek, Wi-Fi, Burjo, Angkringan)..."
+              class="w-full pl-11 pr-10 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-all" />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="md:col-span-3 relative">
+            <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <select id="area-select" onchange="applyFilters()"
+              class="w-full pl-10 pr-8 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-all appearance-none cursor-pointer">
+              <option value="Semua">Semua Area</option>
+              <option value="Gonilan">Gonilan</option>
+              <option value="Pabelan">Pabelan</option>
+              <option value="Mendungan">Mendungan</option>
+              <option value="Menco">Menco</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+
+          <div class="md:col-span-2">
+            <button id="btn-reset-veto" onclick="resetAllVetoes()"
+              class="w-full h-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold transition-all disabled:opacity-45 disabled:cursor-not-allowed">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              Reset Veto (<span id="veto-count-btn">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2" id="quick-tags">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Tag Cepat:</span>
+          </div>
+
+          <div class="text-xs text-slate-500 font-medium">
+            Menampilkan <strong id="showing-count" class="text-slate-900">25</strong> warung &bull;
+            <span class="text-rose-600 font-semibold"><span id="veto-summary-count">0</span> di-veto</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAFTAR KARTU WARUNG -->
+      <div id="eatery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center mb-4">
+          <i data-lucide="search-x" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 mb-1">Nggak ketemu warung yang cocok nih</h3>
+        <p class="text-sm text-slate-500 mb-5">Coba ganti kata kunci, hapus filter kategori, atau reset tag cepat.</p>
+        <button onclick="resetAllFilters()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold transition-all">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          Reset Semua Filter
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== DASHBOARD MITRA UMKM ==================== -->
+    <section id="view-partner" class="hidden space-y-6">
+      <div class="rounded-3xl bg-slate-900 text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-lg">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-400/30 text-xs font-bold mb-3">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+            Mode Simulasi Pemilik Warung
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Dashboard Mitra UMKM Kampus</h2>
+          <p class="text-sm text-slate-300 mt-1 max-w-2xl">
+            Pantau performa warungmu di kalangan mahasiswa UMS, lihat seberapa sering terpilih saat Spin atau di-Veto, aktifkan paket promosi (simulasi pembayaran), dan tambahkan promo atau warung baru.
+          </p>
+        </div>
+        <button onclick="switchMode('student')" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 transition-all shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          Kembali ke Mode Mahasiswa
+        </button>
+      </div>
+
+      <!-- Ringkasan Statistik -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Tayangan</span>
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="eye" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p id="stat-views" class="text-3xl font-black text-slate-900">12.480</p>
+          <p class="text-xs text-emerald-600 font-semibold mt-1">+14% minggu ini (simulasi)</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Terpilih Spin</span>
+            <div class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+              <i data-lucide="trophy" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p id="stat-spins" class="text-3xl font-black text-slate-900">842</p>
+          <p class="text-xs text-slate-500 font-medium mt-1">Bertambah tiap kamu spin!</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Ter-Veto</span>
+            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="ban" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p id="stat-vetoes" class="text-3xl font-black text-slate-900">219</p>
+          <p class="text-xs text-slate-500 font-medium mt-1">Indikator tren selera mahasiswa</p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Warung Aktif</span>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="store" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p id="stat-total-eateries" class="text-3xl font-black text-slate-900">25</p>
+          <p class="text-xs text-slate-500 font-medium mt-1">Tersebar di 4 area sekitar UMS</p>
+        </div>
+      </div>
+
+      <!-- Form Tambah Promo & Tambah Warung Baru -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <i data-lucide="tag" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Update Promo / Menu Andalan</h3>
+              <p class="text-xs text-slate-500">Otomatis tersimpan di browser (localStorage)</p>
+            </div>
+          </div>
+
+          <form id="promo-form" onsubmit="handleAddPromo(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Warung</label>
+              <select id="promo-eatery" required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Teks Promo / Badge Baru</label>
+              <input id="promo-text" type="text" required placeholder="Contoh: Diskon 10% pakai KTM UMS!"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30" />
+            </div>
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold transition-all shadow-sm">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              Simpan Promo ke Kartu Warung
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Daftarkan Warung Baru</h3>
+              <p class="text-xs text-slate-500">Langsung muncul di Mode Mahasiswa &amp; ikut di-Spin</p>
+            </div>
+          </div>
+
+          <form id="new-eatery-form" onsubmit="handleAddEatery(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Warung</label>
+              <input id="new-name" type="text" required placeholder="Contoh: Warung Bu Ani Gonilan"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Kategori</label>
+              <select id="new-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30">
+                <option value="Ayam & Geprek">Ayam &amp; Geprek</option>
+                <option value="Burjo & Warkop">Burjo &amp; Warkop</option>
+                <option value="Bakso & Mie">Bakso &amp; Mie</option>
+                <option value="Nasi & Lalapan">Nasi &amp; Lalapan</option>
+                <option value="Angkringan & Kafe">Angkringan &amp; Kafe</option>
+                <option value="Masakan Padang">Masakan Padang</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Area</label>
+              <select id="new-area" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30">
+                <option value="Gonilan">Gonilan</option>
+                <option value="Pabelan">Pabelan</option>
+                <option value="Mendungan">Mendungan</option>
+                <option value="Menco">Menco</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Kisaran Harga</label>
+              <input id="new-price" type="text" required placeholder="Rp10.000 - Rp18.000"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Jam Buka</label>
+              <input id="new-hours" type="text" required placeholder="10.00 - 22.00"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Alamat / Patokan Singkat</label>
+              <input id="new-address" type="text" required placeholder="Jl. Menco Raya No. 12, dekat gerbang belakang UMS"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Menu Andalan (pisahkan dengan koma)</label>
+              <input id="new-menus" type="text" required placeholder="Ayam Geprek, Es Teh Jumbo, Jamur Crispy"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30" />
+            </div>
+            <div class="sm:col-span-2 flex justify-end pt-1">
+              <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Tambahkan Warung
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- SIMULASI PEMBAYARAN PAKET MITRA UMKM -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="credit-card" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Simulasi Pembayaran Paket Promosi UMKM</h3>
+              <p class="text-xs text-slate-500">Pilih warung &amp; paket (Premium Rp25.000 atau Promo Sorotan Rp10.000), bayar via QRIS/Transfer, lalu label langsung muncul di kartu warung.</p>
+            </div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5 text-right shrink-0">
+            <div class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Total Pendapatan Simulasi</div>
+            <div id="pay-total-revenue" class="text-lg font-black text-emerald-900">Rp0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span id="pay-step-1" class="px-3 py-1 rounded-full bg-orange-500 text-white">1. Pilih Warung &amp; Paket</span>
+              <span class="text-slate-300">&rarr;</span>
+              <span id="pay-step-2" class="px-3 py-1 rounded-full bg-slate-100 text-slate-500">2. QRIS / Transfer</span>
+              <span class="text-slate-300">&rarr;</span>
+              <span id="pay-step-3" class="px-3 py-1 rounded-full bg-slate-100 text-slate-500">3. Lunas (Simulasi)</span>
+            </div>
+
+            <div id="pay-form-step-1" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Warung</label>
+                <select id="pay-eatery-select" onchange="updatePaySummary()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"></select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer block">
+                  <input type="radio" name="pay-package" value="premium" checked class="peer sr-only" onchange="updatePaySummary()" />
+                  <div class="h-full p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-orange-500 peer-checked:bg-orange-50/50 transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full badge-premium">Premium</span>
+                      <span class="text-sm font-black text-slate-900">Rp25.000</span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800">Prioritas Teratas (30 Hari)</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Tampil paling atas di katalog mahasiswa + badge Premium.</p>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer block">
+                  <input type="radio" name="pay-package" value="sorotan" class="peer sr-only" onchange="updatePaySummary()" />
+                  <div class="h-full p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-sky-500 peer-checked:bg-sky-50/50 transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full badge-sorotan">Promo Sorotan</span>
+                      <span class="text-sm font-black text-slate-900">Rp10.000</span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800">Sorotan Katalog (7 Hari)</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Label biru Promo Sorotan + naik di atas warung reguler.</p>
+                  </div>
+                </label>
+              </div>
+
+              <button type="button" onclick="goToPayStep2()"
+                class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold shadow-md shadow-orange-200/70 transition-all">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                Lanjut ke pembayaran
+              </button>
+            </div>
+
+            <div id="pay-form-step-2" class="hidden space-y-4">
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-bold text-slate-400 uppercase">Tagihan Simulasi</div>
+                  <div id="pay-summary-name" class="text-sm font-extrabold text-slate-900"></div>
+                  <div id="pay-summary-pkg" class="text-xs font-semibold text-orange-600"></div>
+                </div>
+                <div id="pay-summary-price" class="text-xl font-black text-slate-900">Rp25.000</div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <label class="cursor-pointer block">
+                  <input type="radio" name="pay-method" value="QRIS" checked class="peer sr-only" onchange="togglePayMethodBox()" />
+                  <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-orange-500 peer-checked:bg-orange-50/40 flex items-center gap-2.5 transition-all">
+                    <span class="w-8 h-8 rounded-lg bg-slate-900 text-white text-xs font-black flex items-center justify-center">QR</span>
+                    <div class="text-xs font-bold text-slate-800">QRIS</div>
+                  </div>
+                </label>
+                <label class="cursor-pointer block">
+                  <input type="radio" name="pay-method" value="Transfer Bank" class="peer sr-only" onchange="togglePayMethodBox()" />
+                  <div class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-sky-500 peer-checked:bg-sky-50/40 flex items-center gap-2.5 transition-all">
+                    <span class="w-8 h-8 rounded-lg bg-sky-600 text-white text-xs font-black flex items-center justify-center">TF</span>
+                    <div class="text-xs font-bold text-slate-800">Transfer Bank</div>
+                  </div>
+                </label>
+              </div>
+
+              <div id="pay-box-qris" class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 flex items-center gap-4">
+                <div class="w-20 h-20 bg-white border-2 border-slate-900 rounded-xl p-1.5 shrink-0">
+                  <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <rect x="4" y="4" width="28" height="28" fill="#0f172a"/><rect x="9" y="9" width="18" height="18" fill="#fff"/><rect x="14" y="14" width="8" height="8" fill="#0f172a"/>
+                    <rect x="68" y="4" width="28" height="28" fill="#0f172a"/><rect x="73" y="9" width="18" height="18" fill="#fff"/><rect x="78" y="14" width="8" height="8" fill="#0f172a"/>
+                    <rect x="4" y="68" width="28" height="28" fill="#0f172a"/><rect x="9" y="73" width="18" height="18" fill="#fff"/><rect x="14" y="78" width="8" height="8" fill="#0f172a"/>
+                    <rect x="40" y="14" width="18" height="8" fill="#ea580c"/><rect x="42" y="42" width="16" height="16" fill="#0f172a"/><rect x="68" y="72" width="24" height="18" fill="#ea580c"/>
+                  </svg>
+                </div>
+                <div class="text-xs">
+                  <div class="font-extrabold text-slate-900">QRIS Makan Bareng UMS (Simulasi)</div>
+                  <div class="text-slate-500 font-mono mt-0.5">NMID: ID102026000UMS01</div>
+                  <div class="text-slate-500 mt-1">Klik tombol konfirmasi di bawah untuk menyelesaikan simulasi.</div>
+                </div>
+              </div>
+
+              <div id="pay-box-transfer" class="hidden border border-slate-200 rounded-2xl p-4 bg-slate-50/70 text-xs space-y-1">
+                <div class="font-extrabold text-slate-900">Transfer Bank / VA BSI (Simulasi)</div>
+                <div class="font-mono font-bold text-sky-700">8808 2026 0019 2026</div>
+                <div class="text-slate-500">a.n. Makan Bareng UMS Demo</div>
+              </div>
+
+              <div class="flex gap-2.5">
+                <button type="button" onclick="backToPayStep1()" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+                  Kembali
+                </button>
+                <button type="button" onclick="confirmPaymentSim()" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition-all">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  Konfirmasi bayar (simulasi)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Riwayat Pembayaran (Simulasi)</h4>
+              <span id="pay-history-count" class="text-[11px] font-bold bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0 trx</span>
+            </div>
+            <div id="pay-history-list" class="space-y-2 text-xs flex-1 max-h-64 overflow-y-auto pr-1">
+              <p class="text-slate-400 text-center py-8">Belum ada transaksi simulasi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Performa Warung -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Performa Warung (Real-Time + Simulasi)</h3>
+            <p class="text-xs text-slate-500">Data tayangan, terpilih spin, dan veto diperbarui otomatis dari interaksi kamu.</p>
+          </div>
+          <button onclick="resetLocalData()" class="text-xs font-bold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition-all">
+            Reset Data Simulasi
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-5 py-3.5 font-bold">Nama Warung</th>
+                <th class="px-5 py-3.5 font-bold">Area</th>
+                <th class="px-5 py-3.5 font-bold">Kategori</th>
+                <th class="px-5 py-3.5 font-bold text-center">Tayangan</th>
+                <th class="px-5 py-3.5 font-bold text-center">Menang Spin</th>
+                <th class="px-5 py-3.5 font-bold text-center">Di-Veto</th>
+                <th class="px-5 py-3.5 font-bold">Promo Aktif</th>
+              </tr>
+            </thead>
+            <tbody id="partner-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200/80 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p class="font-medium">
+        &copy; 2026 <strong class="text-slate-700">Makan Bareng — Edisi UMS</strong>. Dibuat untuk mahasiswa UMS &amp; anak kos Surakarta.
+      </p>
+      <p class="flex items-center gap-1.5">
+        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-orange-500"></i>
+        Gonilan &bull; Pabelan &bull; Mendungan &bull; Menco
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL SPIN-TO-CHOOSE ==================== -->
+  <div id="spin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden animate-pop-in">
+      <div class="bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="dices" class="w-6 h-6"></i>
+          <div>
+            <h3 class="font-extrabold text-lg leading-tight">Spin Pemenang!</h3>
+            <p id="spin-subtitle" class="text-xs text-orange-100">Mengacak dari 25 opsi terbaik</p>
+          </div>
+        </div>
+        <button onclick="closeSpinModal()" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition-all">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 text-center space-y-5">
+        <div class="relative rounded-2xl bg-slate-50 border-2 border-dashed border-orange-200 p-6 min-h-[160px] flex flex-col items-center justify-center">
+          <span id="spin-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 text-[11px] font-bold uppercase tracking-wider mb-3">
+            Mengacak...
+          </span>
+          <h4 id="spin-winner-name" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">Siap Putar?</h4>
+          <p id="spin-winner-meta" class="text-xs sm:text-sm text-slate-500 font-medium mt-1.5">&mdash;</p>
+          <p id="spin-winner-menu" class="text-xs text-orange-600 font-semibold mt-2"></p>
+        </div>
+
+        <div id="spin-result-details" class="hidden text-left bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 space-y-2 text-xs text-slate-700">
+          <div class="flex items-start gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4 text-orange-500 shrink-0 mt-0.5"></i>
+            <span id="spin-winner-address"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="clock" class="w-4 h-4 text-orange-500 shrink-0"></i>
+            <span id="spin-winner-hours"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="wallet" class="w-4 h-4 text-orange-500 shrink-0"></i>
+            <span id="spin-winner-price" class="font-bold text-slate-900"></span>
+          </div>
+        </div>
+
+        <div id="spin-actions" class="hidden flex-col gap-2.5">
+          <a id="spin-maps-link" href="#" target="_blank" rel="noopener noreferrer"
+            class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-md shadow-orange-200 transition-all">
+            <i data-lucide="navigation" class="w-4 h-4"></i>
+            Buka di Google Maps
+          </a>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="startSpin()"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition-all">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              Putar Lagi
+            </button>
+            <button onclick="vetoAndRespin()"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition-all">
+              <i data-lucide="ban" class="w-4 h-4"></i>
+              Veto &amp; Putar Ulang
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_EATERIES = [
+      { id: 1, name: "Ayam Geprek Kumlot UMS", category: "Ayam & Geprek", area: "Gonilan", address: "Jl. Garuda Mas No. 8, Gonilan (depan Kampus 2)", price: "Rp10.000 - Rp18.000", hours: "09.00 - 22.00", rating: 4.7, menus: ["Geprek Mozzarella", "Geprek Sambal Korek", "Es Teh Jumbo"], tags: ["Murah <15rb", "Pedas", "Cocok Rombongan"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Ayam+Geprek+Kumlot+UMS+Surakarta", promo: "Gratis ambil nasi sepuasnya!", views: 840, spins: 72, vetoes: 14 },
+      { id: 2, name: "Burjo Borneo Menco", category: "Burjo & Warkop", area: "Menco", address: "Jl. Menco Raya No. 15, Gonilan", price: "Rp8.000 - Rp16.000", hours: "24 Jam", rating: 4.6, menus: ["Indomie Dok-dok", "Nasi Telor Pontianak", "Es Good Day Freeze"], tags: ["Murah <15rb", "Ada Wi-Fi", "Buka Malam"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Burjo+Borneo+Menco+UMS+Surakarta", promo: "", views: 920, spins: 68, vetoes: 9 },
+      { id: 3, name: "Waroeng SS Pabelan", category: "Nasi & Lalapan", area: "Pabelan", address: "Jl. Ahmad Yani No. 240, Pabelan", price: "Rp15.000 - Rp30.000", hours: "10.00 - 22.00", rating: 4.8, menus: ["Ayam Kampung Goreng", "Sambal Bawang", "Cah Kangkung"], tags: ["Pedas", "Cocok Rombongan"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Waroeng+SS+Pabelan+Surakarta", promo: "30+ pilihan sambal mantap", views: 760, spins: 54, vetoes: 18 },
+      { id: 4, name: "Mie Gacoan Pabelan", category: "Bakso & Mie", area: "Pabelan", address: "Jl. Ahmad Yani No. 288, Pabelan", price: "Rp11.000 - Rp22.000", hours: "08.00 - 23.00", rating: 4.6, menus: ["Mie Hompimpa", "Mie Gacoan", "Udang Keju"], tags: ["Murah <15rb", "Pedas", "Buka Malam", "Cocok Rombongan"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Mie+Gacoan+Pabelan+Surakarta", promo: "", views: 1120, spins: 89, vetoes: 22 },
+      { id: 5, name: "Angkringan Mas Adit Mendungan", category: "Angkringan & Kafe", area: "Mendungan", address: "Jl. Mendungan Raya, dekat perempatan", price: "Rp5.000 - Rp15.000", hours: "17.00 - 01.00", rating: 4.5, menus: ["Nasi Kucing Teri", "Sate Usus", "Wedang Jahe Susu"], tags: ["Murah <15rb", "Buka Malam", "Cocok Rombongan"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Angkringan+Mendungan+UMS+Surakarta", promo: "", views: 490, spins: 31, vetoes: 8 },
+      { id: 6, name: "RM Padang Murah Jaya", category: "Masakan Padang", area: "Gonilan", address: "Jl. Garuda Mas No. 21, Gonilan", price: "Rp12.000 - Rp25.000", hours: "08.00 - 21.30", rating: 4.6, menus: ["Nasi Rendang", "Ayam Pop", "Daun Singkong Gulai"], tags: ["Murah <15rb", "Pedas"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=RM+Padang+Gonilan+UMS+Surakarta", promo: "Bungkus porsi kuli!", views: 630, spins: 42, vetoes: 11 },
+      { id: 7, name: "Kopi Nako / Kafe Senja UMS", category: "Angkringan & Kafe", area: "Menco", address: "Jl. Menco Raya No. 32, Gonilan", price: "Rp15.000 - Rp28.000", hours: "09.00 - 23.30", rating: 4.7, menus: ["Es Kopi Susu Gula Aren", "Nasi Kulit Crispy", "Kentang Goreng"], tags: ["Ada Wi-Fi", "Buka Malam", "Cocok Rombongan"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Cafe+Menco+UMS+Surakarta", promo: "Colokan banyak, aman nugas", views: 690, spins: 47, vetoes: 13 },
+      { id: 8, name: "Bakso Pak Kumis Mendungan", category: "Bakso & Mie", area: "Mendungan", address: "Jl. Mendungan Barat No. 4, Pabelan", price: "Rp12.000 - Rp20.000", hours: "10.00 - 20.30", rating: 4.7, menus: ["Bakso Urat", "Bakso Mercon", "Mie Ayam Bakso"], tags: ["Murah <15rb", "Pedas"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Bakso+Mendungan+UMS+Surakarta", promo: "", views: 420, spins: 29, vetoes: 6 },
+      { id: 9, name: "Ayam Geprek Sa'i Pabelan", category: "Ayam & Geprek", area: "Pabelan", address: "Jl. Ahmad Yani, samping gerbang UMS", price: "Rp11.000 - Rp20.000", hours: "09.00 - 21.30", rating: 4.6, menus: ["Geprek Original", "Geprek Keju", "Jamur Crispy"], tags: ["Murah <15rb", "Pedas"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Ayam+Geprek+Sai+Pabelan+Surakarta", promo: "", views: 580, spins: 38, vetoes: 7 },
+      { id: 10, name: "Warmindo Abang Adek Menco", category: "Burjo & Warkop", area: "Menco", address: "Gg. Menco 2 No. 5, Gonilan", price: "Rp7.000 - Rp15.000", hours: "24 Jam", rating: 4.5, menus: ["Magelangan", "Indomie Goreng Telor", "Bubur Kacang Ijo"], tags: ["Murah <15rb", "Ada Wi-Fi", "Buka Malam"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Warmindo+Menco+UMS+Surakarta", promo: "Nongkrong hemat akhir bulan", views: 510, spins: 36, vetoes: 5 },
+      { id: 11, name: "Nasi Goreng Gila Gonilan", category: "Nasi & Lalapan", area: "Gonilan", address: "Jl. Nilam No. 14, Gonilan", price: "Rp12.000 - Rp20.000", hours: "17.00 - 00.30", rating: 4.6, menus: ["Nasgor Gila", "Kwetiau Goreng", "Bihun Jawa"], tags: ["Murah <15rb", "Buka Malam", "Pedas"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Nasi+Goreng+Gonilan+UMS+Surakarta", promo: "", views: 440, spins: 27, vetoes: 9 },
+      { id: 12, name: "Padang Sederhana Pabelan", category: "Masakan Padang", area: "Pabelan", address: "Jl. Ahmad Yani No. 215, Pabelan", price: "Rp18.000 - Rp35.000", hours: "09.00 - 21.00", rating: 4.7, menus: ["Rendang Daging", "Ayam Bakar Padang", "Perkedel Kentang"], tags: ["Cocok Rombongan", "Pedas"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Padang+Sederhana+Pabelan+Surakarta", promo: "", views: 390, spins: 22, vetoes: 10 },
+      { id: 13, name: "Mie Ayam Tumini KW UMS", category: "Bakso & Mie", area: "Gonilan", address: "Jl. Garuda Mas No. 45, Gonilan", price: "Rp10.000 - Rp16.000", hours: "10.00 - 20.00", rating: 4.6, menus: ["Mie Ayam Ceker", "Mie Ayam Kuah Kental", "Es Jeruk"], tags: ["Murah <15rb"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Mie+Ayam+Gonilan+UMS+Surakarta", promo: "", views: 460, spins: 33, vetoes: 4 },
+      { id: 14, name: "Kafe Ruang Tengah Pabelan", category: "Angkringan & Kafe", area: "Pabelan", address: "Jl. Pabelan Baru No. 9, Pabelan", price: "Rp15.000 - Rp30.000", hours: "10.00 - 23.00", rating: 4.8, menus: ["Matcha Latte", "Rice Bowl Teriyaki", "Cireng Bumbu Rujak"], tags: ["Ada Wi-Fi", "Buka Malam", "Cocok Rombongan"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Cafe+Pabelan+UMS+Surakarta", promo: "Free Wi-Fi 100 Mbps", views: 610, spins: 44, vetoes: 11 },
+      { id: 15, name: "Penyetan Mas Kobis Mendungan", category: "Nasi & Lalapan", area: "Mendungan", address: "Jl. Mendungan Raya No. 19", price: "Rp12.000 - Rp22.000", hours: "11.00 - 22.00", rating: 4.5, menus: ["Lele Penyet", "Ayam Goreng Kremes", "Kol Goreng"], tags: ["Murah <15rb", "Pedas", "Buka Malam"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Penyetan+Mendungan+UMS+Surakarta", promo: "", views: 370, spins: 25, vetoes: 6 },
+      { id: 16, name: "Geprek Bensu / D'Besto Menco", category: "Ayam & Geprek", area: "Menco", address: "Jl. Menco Raya No. 3, Gonilan", price: "Rp13.000 - Rp24.000", hours: "09.00 - 21.00", rating: 4.5, menus: ["Ayam Geprek Level 5", "Burger Crispy", "Es Milo"], tags: ["Murah <15rb", "Pedas"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Ayam+Geprek+Menco+UMS+Surakarta", promo: "", views: 410, spins: 28, vetoes: 8 },
+      { id: 17, name: "Warkop Cak Kholil Gonilan", category: "Burjo & Warkop", area: "Gonilan", address: "Jl. Tanuragan No. 11, Gonilan", price: "Rp5.000 - Rp14.000", hours: "16.00 - 02.00", rating: 4.6, menus: ["Kopi Hitam", "Mie Rebus Telor", "Roti Bakar Coklat"], tags: ["Murah <15rb", "Ada Wi-Fi", "Buka Malam"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Warkop+Gonilan+UMS+Surakarta", promo: "", views: 340, spins: 21, vetoes: 3 },
+      { id: 18, name: "Soto Kwali & Sate Mendungan", category: "Nasi & Lalapan", area: "Mendungan", address: "Jl. Mendungan Timur No. 7", price: "Rp8.000 - Rp16.000", hours: "06.30 - 15.00", rating: 4.7, menus: ["Soto Kwali Sapi", "Sate Paru", "Tempe Mendoan"], tags: ["Murah <15rb"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Soto+Kwali+Mendungan+UMS+Surakarta", promo: "Menu sarapan favorit!", views: 320, spins: 19, vetoes: 5 },
+      { id: 19, name: "RM Padang Minang Kabau Menco", category: "Masakan Padang", area: "Menco", address: "Jl. Menco Raya No. 28, Gonilan", price: "Rp13.000 - Rp26.000", hours: "08.00 - 21.00", rating: 4.6, menus: ["Ayam Gulai", "Dendeng Balado", "Telur Dadar Tebal"], tags: ["Murah <15rb", "Pedas"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=RM+Padang+Menco+UMS+Surakarta", promo: "", views: 380, spins: 24, vetoes: 7 },
+      { id: 20, name: "Bakmi Jawa Pak Slamet Pabelan", category: "Bakso & Mie", area: "Pabelan", address: "Jl. Pabelan Selatan No. 12", price: "Rp14.000 - Rp22.000", hours: "17.00 - 23.00", rating: 4.7, menus: ["Bakmi Godog", "Bakmi Goreng", "Teh Poci"], tags: ["Murah <15rb", "Buka Malam"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Bakmi+Jawa+Pabelan+Surakarta", promo: "", views: 430, spins: 30, vetoes: 6 },
+      { id: 21, name: "Ayam Bakar & Geprek Mbak Rina", category: "Ayam & Geprek", area: "Mendungan", address: "Jl. Mendungan Barat No. 22", price: "Rp12.000 - Rp20.000", hours: "10.00 - 21.30", rating: 4.6, menus: ["Ayam Bakar Madu", "Geprek Sambal Matah", "Tahu Tempe"], tags: ["Murah <15rb", "Pedas", "Cocok Rombongan"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Ayam+Bakar+Mendungan+UMS+Surakarta", promo: "", views: 310, spins: 18, vetoes: 4 },
+      { id: 22, name: "Kedai Kopi & Toast Tanuragan", category: "Angkringan & Kafe", area: "Gonilan", address: "Jl. Tanuragan No. 20, Gonilan", price: "Rp12.000 - Rp25.000", hours: "11.00 - 23.00", rating: 4.7, menus: ["Kopi Susu Caramel", "Egg Toast", "French Fries"], tags: ["Murah <15rb", "Ada Wi-Fi", "Buka Malam", "Cocok Rombongan"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Kopi+Tanuragan+Gonilan+Surakarta", promo: "Diskon 10% buat mahasiswa UMS", views: 520, spins: 35, vetoes: 7 },
+      { id: 23, name: "Burjo Sinar Pagi Pabelan", category: "Burjo & Warkop", area: "Pabelan", address: "Gg. Pabelan 1, dekat minimarket", price: "Rp7.000 - Rp15.000", hours: "24 Jam", rating: 4.5, menus: ["Nasi Orak-Arik", "Indomie Kare Telor", "Es Nutrisari"], tags: ["Murah <15rb", "Ada Wi-Fi", "Buka Malam"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Burjo+Pabelan+UMS+Surakarta", promo: "", views: 470, spins: 32, vetoes: 5 },
+      { id: 24, name: "Warung Lamongan Cak Rudi", category: "Nasi & Lalapan", area: "Menco", address: "Jl. Menco Raya No. 40, Gonilan", price: "Rp12.000 - Rp24.000", hours: "16.30 - 00.00", rating: 4.6, menus: ["Bebek Goreng", "Lele Crispy", "Soto Lamongan"], tags: ["Murah <15rb", "Pedas", "Buka Malam", "Cocok Rombongan"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Lamongan+Menco+UMS+Surakarta", promo: "", views: 400, spins: 26, vetoes: 6 },
+      { id: 25, name: "Angkringan & Susu Segar Menco", category: "Angkringan & Kafe", area: "Menco", address: "Jl. Menco Barat, dekat lapangan", price: "Rp6.000 - Rp16.000", hours: "17.30 - 01.00", rating: 4.6, menus: ["Susu Murni Coklat", "Nasi Bakar", "Sate Kulit"], tags: ["Murah <15rb", "Ada Wi-Fi", "Buka Malam"], mapsUrl: "https://www.google.com/maps/search/?api=1&query=Susu+Segar+Menco+UMS+Surakarta", promo: "Cocok buat nongkrong malam", views: 450, spins: 29, vetoes: 5 }
+    ];
+
+    const CATEGORIES = ["Semua", "Ayam & Geprek", "Burjo & Warkop", "Bakso & Mie", "Nasi & Lalapan", "Angkringan & Kafe", "Masakan Padang"];
+    const QUICK_TAGS = ["Murah <15rb", "Ada Wi-Fi", "Buka Malam", "Cocok Rombongan", "Pedas"];
+
+    const STORAGE_KEY = 'makanbareng_ums_data_v1';
+    const VETO_KEY = 'makanbareng_ums_vetoes_v1';
+    const PAY_HISTORY_KEY = 'makanbareng_ums_pay_history_v1';
+
+    const PAY_PACKAGES = {
+      premium: { key: 'premium', label: 'Premium', fullName: 'Paket Premium (30 Hari)', price: 25000 },
+      sorotan: { key: 'sorotan', label: 'Promo Sorotan', fullName: 'Promo Sorotan (7 Hari)', price: 10000 }
+    };
+
+    let eateries = [];
+    let vetoedIds = new Set();
+    let paymentHistory = [];
+    let activeCategory = 'Semua';
+    let activeTags = new Set();
+    let currentWinner = null;
+    let spinInterval = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        eateries = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_EATERIES));
+      } catch (e) {
+        eateries = JSON.parse(JSON.stringify(DEFAULT_EATERIES));
+      }
+
+      try {
+        const savedVetoes = localStorage.getItem(VETO_KEY);
+        vetoedIds = savedVetoes ? new Set(JSON.parse(savedVetoes)) : new Set();
+      } catch (e) {
+        vetoedIds = new Set();
+      }
+
+      try {
+        paymentHistory = JSON.parse(localStorage.getItem(PAY_HISTORY_KEY) || '[]');
+      } catch (e) {
+        paymentHistory = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(eateries));
+        localStorage.setItem(VETO_KEY, JSON.stringify(Array.from(vetoedIds)));
+        localStorage.setItem(PAY_HISTORY_KEY, JSON.stringify(paymentHistory));
+      } catch (e) {}
+    }
+
+    function formatRp(num) {
+      return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat;
+        return `
+          <button onclick="setCategory('${cat.replace(/'/g, "\\'")}')"
+            class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all border ${
+              isActive
+                ? 'bg-orange-500 text-white border-orange-500 shadow-sm shadow-orange-200'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderQuickTags() {
+      const container = document.getElementById('quick-tags');
+      const label = `<span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Tag Cepat:</span>`;
+      const pills = QUICK_TAGS.map(tag => {
+        const isActive = activeTags.has(tag);
+        return `
+          <button onclick="toggleTag('${tag.replace(/'/g, "\\'")}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+              isActive
+                ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-orange-300 hover:text-orange-600'
+            }">
+            ${isActive ? '✓ ' : ''}${tag}
+          </button>
+        `;
+      }).join('');
+      container.innerHTML = label + pills;
+    }
+
+    function getFilteredEateries() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const area = document.getElementById('area-select').value;
+
+      return eateries.filter(item => {
+        const matchCategory = activeCategory === 'Semua' || item.category === activeCategory;
+        const matchArea = area === 'Semua' || item.area === area;
+        const matchTags = Array.from(activeTags).every(t => item.tags.includes(t));
+        const matchQuery = !query || (
+          item.name.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query) ||
+          item.area.toLowerCase().includes(query) ||
+          item.address.toLowerCase().includes(query) ||
+          item.menus.some(m => m.toLowerCase().includes(query)) ||
+          item.tags.some(t => t.toLowerCase().includes(query))
+        );
+        return matchCategory && matchArea && matchTags && matchQuery;
+      });
+    }
+
+    function applyFilters() {
+      const searchInput = document.getElementById('search-input');
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !searchInput.value);
+      renderEateryCards();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      applyFilters();
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategoryPills();
+      renderEateryCards();
+    }
+
+    function toggleTag(tag) {
+      if (activeTags.has(tag)) activeTags.delete(tag);
+      else activeTags.add(tag);
+      renderQuickTags();
+      renderEateryCards();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('area-select').value = 'Semua';
+      activeCategory = 'Semua';
+      activeTags.clear();
+      renderCategoryPills();
+      renderQuickTags();
+      applyFilters();
+    }
+
+    function toggleVeto(id) {
+      const item = eateries.find(e => e.id === id);
+      if (!item) return;
+
+      if (vetoedIds.has(id)) {
+        vetoedIds.delete(id);
+        showToast(`"${item.name}" dikembalikan ke pilihan spin!`, 'info');
+      } else {
+        vetoedIds.add(id);
+        item.vetoes = (item.vetoes || 0) + 1;
+        showToast(`"${item.name}" di-veto (nggak ikut di-spin).`, 'warning');
+      }
+      saveState();
+      renderEateryCards();
+      renderPartnerDashboard();
+    }
+
+    function resetAllVetoes() {
+      if (vetoedIds.size === 0) return;
+      vetoedIds.clear();
+      saveState();
+      renderEateryCards();
+      showToast('Semua veto sudah di-reset! Siap spin ulang.', 'success');
+    }
+
+    function renderEateryCards() {
+      const filtered = getFilteredEateries();
+      const grid = document.getElementById('eatery-grid');
+      const empty = document.getElementById('empty-state');
+
+      const eligible = filtered.filter(e => !vetoedIds.has(e.id));
+      document.getElementById('showing-count').textContent = filtered.length;
+      document.getElementById('hero-eligible-count').textContent = eligible.length;
+      document.getElementById('veto-summary-count').textContent = vetoedIds.size;
+      document.getElementById('veto-count-btn').textContent = vetoedIds.size;
+      document.getElementById('btn-reset-veto').disabled = vetoedIds.size === 0;
+
+      const totalBadge = `${eateries.length} Warung`;
+      document.getElementById('badge-count-mobile').innerHTML = `<span class="w-2 h-2 rounded-full bg-orange-500"></span>${totalBadge}`;
+      document.getElementById('badge-count-desktop').innerHTML = `<span class="w-2 h-2 rounded-full bg-orange-500"></span>${totalBadge}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      const rankPkg = p => p === 'premium' ? 2 : (p === 'sorotan' ? 1 : 0);
+      const sortedFiltered = [...filtered].sort((a, b) => rankPkg(b.paidPackage) - rankPkg(a.paidPackage));
+
+      empty.classList.add('hidden');
+      grid.innerHTML = sortedFiltered.map(item => {
+        const pkgBadge = item.paidPackage === 'premium'
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full badge-premium text-[10px] font-extrabold uppercase tracking-wider">Premium</span>`
+          : (item.paidPackage === 'sorotan'
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full badge-sorotan text-[10px] font-extrabold uppercase tracking-wider">Promo Sorotan</span>`
+            : '');
+        const isVetoed = vetoedIds.has(item.id);
+        return `
+          <article class="bg-white rounded-3xl border ${isVetoed ? 'border-rose-200 card-vetoed' : 'border-slate-200/80 hover:border-orange-300 hover:shadow-lg hover:shadow-orange-100/60'} p-5 flex flex-col justify-between transition-all duration-200 shadow-sm relative overflow-hidden">
+            ${item.promo && !isVetoed ? `
+              <div class="mb-3 inline-flex self-start items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+                <i data-lucide="sparkles" class="w-3 h-3 text-orange-500"></i>
+                ${item.promo}
+              </div>
+            ` : ''}
+
+            ${isVetoed ? `
+              <div class="mb-3 inline-flex self-start items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">
+                <i data-lucide="ban" class="w-3 h-3"></i>
+                Di-Veto (Dicoret)
+              </div>
+            ` : ''}
+
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600">${item.category}</span>
+                    ${pkgBadge}
+                  </div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug ${isVetoed ? 'line-through decoration-rose-500 decoration-2' : ''}">
+                    ${item.name}
+                  </h3>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold shrink-0">
+                  <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500 fill-amber-500"></i>
+                  ${item.rating.toFixed(1)}
+                </span>
+              </div>
+
+              <div class="space-y-1.5 text-xs text-slate-600 mb-3.5">
+                <p class="flex items-start gap-1.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
+                  <span><strong class="text-slate-800">${item.area}</strong> &bull; ${item.address}</span>
+                </p>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span class="flex items-center gap-1.5">
+                    <i data-lucide="wallet" class="w-3.5 h-3.5 text-slate-400"></i>
+                    <strong class="text-slate-800">${item.price}</strong>
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                    ${item.hours}
+                  </span>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 rounded-2xl p-3 mb-3.5 border border-slate-100">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Menu Andalan</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${item.menus.map(m => `<span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-700">${m}</span>`).join('')}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                ${item.tags.map(t => `<span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 text-[10px] font-bold">${t}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">
+              <button onclick="toggleVeto(${item.id})"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  isVetoed
+                    ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
+                    : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+                }">
+                <i data-lucide="${isVetoed ? 'rotate-ccw' : 'ban'}" class="w-3.5 h-3.5"></i>
+                ${isVetoed ? 'Batal Veto' : 'Veto'}
+              </button>
+
+              <a href="${item.mapsUrl}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition-all">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                Buka di Maps
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openSpinModal() {
+      const candidates = getFilteredEateries().filter(e => !vetoedIds.has(e.id));
+      if (candidates.length === 0) {
+        showToast('Nggak ada warung tersisa buat di-spin! Reset veto atau ubah filter dulu.', 'warning');
+        return;
+      }
+      const modal = document.getElementById('spin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      startSpin();
+    }
+
+    function closeSpinModal() {
+      clearInterval(spinInterval);
+      const modal = document.getElementById('spin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function startSpin() {
+      clearInterval(spinInterval);
+      const candidates = getFilteredEateries().filter(e => !vetoedIds.has(e.id));
+      if (candidates.length === 0) {
+        closeSpinModal();
+        showToast('Semua opsi sudah di-veto! Klik Reset Veto dulu ya.', 'warning');
+        return;
+      }
+
+      document.getElementById('spin-subtitle').textContent = `Mengacak dari ${candidates.length} opsi terbaik`;
+      document.getElementById('spin-badge').textContent = 'Mengacak Pilihan...';
+      document.getElementById('spin-badge').className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 text-[11px] font-bold uppercase tracking-wider mb-3';
+      document.getElementById('spin-result-details').classList.add('hidden');
+      document.getElementById('spin-actions').classList.add('hidden');
+      document.getElementById('spin-actions').classList.remove('flex');
+      document.getElementById('spin-winner-menu').textContent = '';
+
+      let ticks = 0;
+      const maxTicks = candidates.length === 1 ? 6 : 22;
+
+      spinInterval = setInterval(() => {
+        const randomItem = candidates[Math.floor(Math.random() * candidates.length)];
+        document.getElementById('spin-winner-name').textContent = randomItem.name;
+        document.getElementById('spin-winner-meta').textContent = `${randomItem.category} • ${randomItem.area}`;
+        ticks++;
+
+        if (ticks >= maxTicks) {
+          clearInterval(spinInterval);
+          finalizeWinner(candidates[Math.floor(Math.random() * candidates.length)]);
+        }
+      }, 75);
+    }
+
+    function finalizeWinner(winner) {
+      currentWinner = winner;
+      winner.spins = (winner.spins || 0) + 1;
+      winner.views = (winner.views || 0) + 1;
+      saveState();
+
+      document.getElementById('spin-badge').textContent = '🎉 Pemenang Terpilih!';
+      document.getElementById('spin-badge').className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-3';
+      document.getElementById('spin-winner-name').textContent = winner.name;
+      document.getElementById('spin-winner-meta').textContent = `${winner.category} • ${winner.area} • ⭐ ${winner.rating.toFixed(1)}`;
+      document.getElementById('spin-winner-menu').textContent = `Rekomendasi: ${winner.menus.join(', ')}`;
+
+      document.getElementById('spin-winner-address').textContent = winner.address;
+      document.getElementById('spin-winner-hours').textContent = `Buka: ${winner.hours}`;
+      document.getElementById('spin-winner-price').textContent = `Kisaran: ${winner.price}`;
+      document.getElementById('spin-maps-link').href = winner.mapsUrl;
+
+      document.getElementById('spin-result-details').classList.remove('hidden');
+      document.getElementById('spin-actions').classList.remove('hidden');
+      document.getElementById('spin-actions').classList.add('flex');
+
+      lucide.createIcons();
+      renderPartnerDashboard();
+    }
+
+    function vetoAndRespin() {
+      if (!currentWinner) return;
+      vetoedIds.add(currentWinner.id);
+      currentWinner.vetoes = (currentWinner.vetoes || 0) + 1;
+      saveState();
+      renderEateryCards();
+      renderPartnerDashboard();
+      showToast(`"${currentWinner.name}" di-veto! Mengacak ulang...`, 'warning');
+      startSpin();
+    }
+
+    function switchMode(mode) {
+      const studentView = document.getElementById('view-student');
+      const partnerView = document.getElementById('view-partner');
+      const tabStudent = document.getElementById('tab-student');
+      const tabPartner = document.getElementById('tab-partner');
+
+      if (mode === 'student') {
+        studentView.classList.remove('hidden');
+        partnerView.classList.add('hidden');
+        tabStudent.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-orange-600 shadow-sm';
+        tabPartner.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        studentView.classList.add('hidden');
+        partnerView.classList.remove('hidden');
+        tabPartner.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-orange-600 shadow-sm';
+        tabStudent.className = 'flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        renderPartnerDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function renderPartnerDashboard() {
+      const totalViews = eateries.reduce((sum, e) => sum + (e.views || 0), 0);
+      const totalSpins = eateries.reduce((sum, e) => sum + (e.spins || 0), 0);
+      const totalVetoes = eateries.reduce((sum, e) => sum + (e.vetoes || 0), 0);
+
+      document.getElementById('stat-views').textContent = totalViews.toLocaleString('id-ID');
+      document.getElementById('stat-spins').textContent = totalSpins.toLocaleString('id-ID');
+      document.getElementById('stat-vetoes').textContent = totalVetoes.toLocaleString('id-ID');
+      document.getElementById('stat-total-eateries').textContent = eateries.length;
+
+      const selectPromo = document.getElementById('promo-eatery');
+      selectPromo.innerHTML = eateries.map(e => `<option value="${e.id}">${e.name} (${e.area})</option>`).join('');
+
+      populatePaymentSection();
+
+      const tbody = document.getElementById('partner-table-body');
+      const sorted = [...eateries].sort((a, b) => (b.spins || 0) - (a.spins || 0));
+      tbody.innerHTML = sorted.map(e => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="px-5 py-3.5 font-bold text-slate-900">${e.name}</td>
+          <td class="px-5 py-3.5 text-slate-600">${e.area}</td>
+          <td class="px-5 py-3.5">
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">${e.category}</span>
+          </td>
+          <td class="px-5 py-3.5 text-center font-semibold text-slate-700">${(e.views || 0).toLocaleString('id-ID')}</td>
+          <td class="px-5 py-3.5 text-center font-bold text-orange-600">${e.spins || 0}</td>
+          <td class="px-5 py-3.5 text-center font-semibold text-rose-600">${e.vetoes || 0}</td>
+          <td class="px-5 py-3.5 text-xs">
+            ${e.promo ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold">${e.promo}</span>` : `<span class="text-slate-400">&mdash;</span>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function handleAddPromo(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('promo-eatery').value);
+      const text = document.getElementById('promo-text').value.trim();
+      const target = eateries.find(item => item.id === id);
+      if (!target || !text) return;
+
+      target.promo = text;
+      saveState();
+      document.getElementById('promo-text').value = '';
+      renderPartnerDashboard();
+      renderEateryCards();
+      showToast(`Promo untuk "${target.name}" berhasil disimpan!`, 'success');
+    }
+
+    function handleAddEatery(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-name').value.trim();
+      const category = document.getElementById('new-category').value;
+      const area = document.getElementById('new-area').value;
+      const price = document.getElementById('new-price').value.trim();
+      const hours = document.getElementById('new-hours').value.trim();
+      const address = document.getElementById('new-address').value.trim();
+      const menusRaw = document.getElementById('new-menus').value.trim();
+
+      const newId = eateries.length ? Math.max(...eateries.map(x => x.id)) + 1 : 1;
+      const newItem = {
+        id: newId,
+        name,
+        category,
+        area,
+        address,
+        price,
+        hours,
+        rating: 4.8,
+        menus: menusRaw.split(',').map(s => s.trim()).filter(Boolean),
+        tags: ["Murah <15rb"],
+        mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' ' + area + ' UMS Surakarta')}`,
+        promo: "Mitra Baru!",
+        views: 1,
+        spins: 0,
+        vetoes: 0
+      };
+
+      eateries.unshift(newItem);
+      saveState();
+      document.getElementById('new-eatery-form').reset();
+      renderPartnerDashboard();
+      renderEateryCards();
+      showToast(`"${name}" berhasil ditambahkan ke daftar!`, 'success');
+    }
+
+    function resetLocalData() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(VETO_KEY);
+      localStorage.removeItem(PAY_HISTORY_KEY);
+      loadState();
+      backToPayStep1();
+      document.getElementById('pay-step-1').className = 'px-3 py-1 rounded-full bg-orange-500 text-white';
+      document.getElementById('pay-step-2').className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-500';
+      document.getElementById('pay-step-3').className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-500';
+      renderPartnerDashboard();
+      renderEateryCards();
+      showToast('Data simulasi dikembalikan ke awal (25 warung).', 'info');
+    }
+
+    function populatePaymentSection() {
+      const sel = document.getElementById('pay-eatery-select');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = eateries.map(e => `<option value="${e.id}">${e.name} (${e.area})${e.paidPackage ? ' [' + PAY_PACKAGES[e.paidPackage].label + ']' : ''}</option>`).join('');
+      if (prev) sel.value = prev;
+      updatePaySummary();
+      renderPaymentHistory();
+    }
+
+    function updatePaySummary() {
+      const id = Number(document.getElementById('pay-eatery-select')?.value);
+      const item = eateries.find(e => e.id === id) || eateries[0];
+      const pkgKey = document.querySelector('input[name="pay-package"]:checked')?.value || 'premium';
+      const pkg = PAY_PACKAGES[pkgKey];
+      if (!item || !pkg) return;
+      document.getElementById('pay-summary-name').textContent = `${item.name} (${item.area})`;
+      document.getElementById('pay-summary-pkg').textContent = pkg.fullName;
+      document.getElementById('pay-summary-price').textContent = formatRp(pkg.price);
+    }
+
+    function goToPayStep2() {
+      updatePaySummary();
+      document.getElementById('pay-form-step-1').classList.add('hidden');
+      document.getElementById('pay-form-step-2').classList.remove('hidden');
+      document.getElementById('pay-step-1').className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      document.getElementById('pay-step-2').className = 'px-3 py-1 rounded-full bg-orange-500 text-white';
+      document.getElementById('pay-step-3').className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-500';
+      togglePayMethodBox();
+      lucide.createIcons();
+    }
+
+    function backToPayStep1() {
+      document.getElementById('pay-form-step-2').classList.add('hidden');
+      document.getElementById('pay-form-step-1').classList.remove('hidden');
+      document.getElementById('pay-step-1').className = 'px-3 py-1 rounded-full bg-orange-500 text-white';
+      document.getElementById('pay-step-2').className = 'px-3 py-1 rounded-full bg-slate-100 text-slate-500';
+    }
+
+    function togglePayMethodBox() {
+      const method = document.querySelector('input[name="pay-method"]:checked')?.value || 'QRIS';
+      document.getElementById('pay-box-qris').classList.toggle('hidden', method !== 'QRIS');
+      document.getElementById('pay-box-transfer').classList.toggle('hidden', method === 'QRIS');
+    }
+
+    function confirmPaymentSim() {
+      const id = Number(document.getElementById('pay-eatery-select').value);
+      const item = eateries.find(e => e.id === id);
+      if (!item) return;
+      const pkgKey = document.querySelector('input[name="pay-package"]:checked')?.value || 'premium';
+      const pkg = PAY_PACKAGES[pkgKey];
+      const method = document.querySelector('input[name="pay-method"]:checked')?.value || 'QRIS';
+
+      item.paidPackage = pkg.key;
+      if (!item.promo) item.promo = `Paket ${pkg.label} aktif`;
+
+      paymentHistory.unshift({
+        id: 'TRX-' + String(Date.now()).slice(-6),
+        time: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }),
+        eateryName: item.name,
+        pkgKey: pkg.key,
+        pkgLabel: pkg.label,
+        method,
+        amount: pkg.price
+      });
+
+      saveState();
+      backToPayStep1();
+      document.getElementById('pay-step-1').className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      document.getElementById('pay-step-2').className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      document.getElementById('pay-step-3').className = 'px-3 py-1 rounded-full bg-emerald-600 text-white';
+
+      renderPartnerDashboard();
+      renderEateryCards();
+      showToast(`Pembayaran simulasi ${formatRp(pkg.price)} (${method}) untuk "${item.name}" berhasil!`, 'success');
+    }
+
+    function renderPaymentHistory() {
+      const total = paymentHistory.reduce((s, t) => s + Number(t.amount || 0), 0);
+      document.getElementById('pay-total-revenue').textContent = formatRp(total);
+      document.getElementById('pay-history-count').textContent = `${paymentHistory.length} trx`;
+      const box = document.getElementById('pay-history-list');
+      if (!paymentHistory.length) {
+        box.innerHTML = '<p class="text-slate-400 text-center py-8">Belum ada transaksi simulasi.</p>';
+        return;
+      }
+      box.innerHTML = paymentHistory.map(t => `
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-900">${t.eateryName}</div>
+            <div class="text-[11px] text-slate-500">${t.id} &bull; ${t.method} &bull; ${t.time}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${t.pkgKey === 'premium' ? 'badge-premium' : 'badge-sorotan'}">${t.pkgLabel}</span>
+            <div class="font-extrabold text-slate-900 mt-0.5">${formatRp(t.amount)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        warning: 'bg-slate-900 text-white',
+        info: 'bg-orange-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold animate-pop-in ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderCategoryPills();
+      renderQuickTags();
+      renderEateryCards();
+      renderPartnerDashboard();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
